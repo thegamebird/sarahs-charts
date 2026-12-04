@@ -1,1 +1,1 @@
-window.GOOGLE_CLIENT_ID = 'REPLACE_WITH_YOUR_WEB_CLIENT_ID.apps.googleusercontent.com';
+window.GOOGLE_CLIENT_ID = '388418541614-8r48hvsatg3lfc95q5va08i4rv3b7mp4.apps.googleusercontent.com';
