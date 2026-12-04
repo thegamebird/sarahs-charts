@@ -35,3 +35,44 @@ $('undo').onclick=()=>{let a=history.pop();if(a?.batch)saveBatch(a.batch);else i
 $('calibrate').onclick=()=>{$('cols').value=grid?.cols||'';$('rows').value=grid?.rows||'';$('griddialog').showModal()};$('griddialog').onclose=()=>{if($('griddialog').returnValue!=='start')return;cal={cols:Number($('cols').value),rows:Number($('rows').value),first:null};$('instruction').hidden=false;$('instruction').textContent='Step 1: tap the top-left OUTER corner of the grid.'};
 async function calibrationTap(x,y){if(!cal.first){cal.first={x,y};$('instruction').textContent='Step 2: scroll to the opposite corner and tap the bottom-right OUTER grid corner.';return}let g={x:cal.first.x,y:cal.first.y,w:x-cal.first.x,h:y-cal.first.y,cols:cal.cols,rows:cal.rows};if(g.w<=0||g.h<=0){notify('Choose a corner below and to the right.');return}try{await post(base()+'/grid',g);grid=g;cal=null;$('instruction').hidden=true;draw();notify('Grid saved. You can now mark stitches.')}catch(e){notify(e.message)}}
 async function refresh(){if(!chart||busy||cal||stroke)return;let id=epoch;try{let s=await api(base()+'/state');if(id!==epoch||busy||stroke)return;let next=new Set(s.marks.map(a=>key(...a)));if(next.size!==marks.size||[...next].some(k=>!marks.has(k))||JSON.stringify(s.grid)!==JSON.stringify(grid)){grid=s.grid;marks=next;draw()}$('sync').textContent='Synced'}catch{$('sync').textContent='Not connected'}}setInterval(refresh,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('resize',()=>{if(chart)setZoom(zoom,false)});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});library();
+
+/* Sarah's Charts v1.3 — Full Screen */
+(() => {
+  const b = document.createElement('button');
+  b.textContent = '⛶ Full Screen';
+  document.querySelector('.toolbar').append(b);
+  const s = document.createElement('style');
+  s.textContent = `
+    body.chart-fullscreen #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      z-index: 9990;
+    }
+    body.chart-fullscreen {
+      overflow: hidden;
+    }
+    body.chart-fullscreen #fullscreenBtn {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: 8px;
+      z-index: 9999;
+      opacity: 0.85;
+    }
+  `;
+  document.head.append(s);
+  b.id = 'fullscreenBtn';
+  b.onclick = () => {
+    const full = document.body.classList.toggle(
+      'chart-fullscreen'
+    );
+    b.textContent = full ? '⛶' : '⛶ Full Screen';
+    b.setAttribute('aria-label',
+      full ? 'Exit full screen' : 'Full screen');
+    setZoom(zoom, false);
+  };
+})();
+
